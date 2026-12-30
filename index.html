@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BONKSTORM 3D — рогалик-выживание от первого лица</title>
+<meta name="description" content="BONKSTORM 3D — рогалик-выживание от первого лица: автоатака, 6 героев, 6 локаций, боссы, эволюции, реликвии, проклятия, руны, кооп-боты и 30 достижений.">
+<meta property="og:title" content="BONKSTORM 3D">
+<meta property="og:description" content="Рогалик-выживание от первого лица. Жар-комбо, проклятия, руны, отряд из 4 ботов.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0716'/%3E%3Cpath d='M32 10l6 14 14 6-14 6-6 14-6-14-14-6 14-6z' fill='%23ffb02e'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#8b5cf6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="overlay"></canvas>
+<div id="fade"></div>
+<div id="fatal" class="screen modal hidden"><div class="mbox small"><h2>😔 3D недоступно</h2><p class="lusub" id="fataltext">Браузер не смог запустить WebGL.</p><p class="hint">Включите аппаратное ускорение или откройте игру в другом браузере.</p></div></div>
+
+<div id="hud" class="hidden">
+  <div id="xpbar"><div id="xpfill"></div><span id="lvlbadge">УР. 1</span></div>
+  <div id="hudrow">
+    <div class="hud-left">
+      <div id="herochip">
+        <span id="heroicon">🛡️</span>
+        <div class="hc-body">
+          <div id="heroname">Бонк-Рыцарь</div>
+          <div class="hpwrap"><div id="hpfill"></div><span id="hptext">130/130</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="hud-mid">
+      <div id="locname">Изумрудные Руины</div>
+      <div id="timer">🌀 портал через 2:30</div>
+      <div id="phasechip">Волна 1</div>
+    </div>
+    <div class="hud-right">
+      <div class="chiprow">
+        <div id="cheatbadge" class="chip cheatbadge hidden">👾</div>
+        <div class="chip">🪙 <b id="goldv">0</b></div>
+        <div class="chip">💀 <b id="killv">0</b></div>
+        <button id="speedbtn" class="chip btn" type="button" title="Скорость игры">1×</button>
+        <button id="sndbtn" class="chip btn" type="button" title="Звук (M)">🔊</button>
+        <button id="pausebtn" class="chip btn" type="button" title="Пауза (Esc)">⏸</button>
+      </div>
+      <canvas id="radar" width="150" height="150"></canvas>
+    </div>
+  </div>
+  <div id="bossbar" class="hidden">
+    <div id="bossname">Босс</div>
+    <div class="btrack"><div id="bossfill"></div></div>
+    <div id="bosspips"><i></i><i></i><i></i></div>
+  </div>
+  <div id="buildrow"></div>
+  <div id="dashui"><div id="dashring"></div><span>💨</span><label>SPACE</label></div>
+  <div id="lockhint" class="hidden">🖱️ Кликните, чтобы захватить мышь</div>
+</div>
+
+<div id="announce"></div>
+<div id="achtoast" class="hidden"><span id="achtoasticon">🏅</span><div><b>Достижение открыто</b><div id="achtoastname">—</div></div></div>
+<div id="joybase" class="hidden"><div id="joyknob"></div></div>
+<button id="dashbtn" class="hidden" type="button">💨</button>
+
+<div id="menu" class="screen">
+  <div class="aurora a1"></div><div class="aurora a2"></div>
+  <button id="menusnd" class="chip btn sound-top" type="button">🔊 Звук: ВКЛ</button>
+  <button id="cheatstoggle" class="chip btn cheat-btn" type="button">👾 ЧИТЫ</button>
+  <div class="menu-scroll">
+    <header class="m-head">
+      <h1 class="logo">BONK<span>STORM</span> <small>3D</small></h1>
+      <p class="tagline">Рогалик-выживание <b>от первого лица</b> • автоатака • 6 героев • 6 локаций</p>
+      <div class="rec-row">
+        <div id="records" class="records">🏆 Рекорд: —</div>
+        <button id="achbtn" class="chip btn" type="button">🏅 Достижения 0/30</button>
+        <button id="copybuild" class="chip btn" type="button">📋 Код билда</button>
+      </div>
+    </header>
+    <div class="m-grid">
+      <section class="m-col">
+        <h2 class="sec">⚔️ Выберите героя</h2>
+        <div id="heroes" class="heroes"></div>
+        <h2 class="sec">🗺️ Локация</h2>
+        <div id="locs" class="locs"></div>
+        <h2 class="sec">🎚️ Сложность</h2>
+        <div id="diffs" class="seg"></div>
+        <div class="cooprow">
+          <span class="cooplabel">🤝 Отряд</span>
+          <button id="botminus" class="stepbtn" type="button">−</button>
+          <span id="botcount" class="coopcount">0</span>
+          <button id="botplus" class="stepbtn" type="button">+</button>
+          <div id="botinfo" class="dailyinfo"></div>
+        </div>
+        <div class="daily-row">
+          <button id="dailybtn" class="chip btn" type="button">🗓️ Ежедневный: ВЫКЛ</button>
+          <button id="cursebtn" class="chip btn" type="button">🕯️ Рискнуть проклятием</button>
+          <div id="dailyinfo" class="dailyinfo"></div>
+        </div>
+        <button id="startbtn" class="btn primary big" type="button">⚔️ В БОЙ</button>
+        <div id="buildchip" class="buildchip hidden">📋 Сборка из кода применится при старте <button id="buildclear" class="linkbtn" type="button">✕ убрать</button></div>
+        <div class="howto">
+          <div>🖱️ <b>Мышь</b> — обзор (клик по игре захватывает курсор), <b>WASD</b> — бег</div>
+          <div>💨 <b>Space / Shift</b> — рывок с неуязвимостью, <b>Esc</b> — пауза</div>
+          <div>⚔️ Атака <b>полностью автоматическая</b> — целься ногами, а не прицелом</div>
+          <div>⚡ <b>Жар</b> — подбирай лут без пауз и урона: множитель золота и опыта</div>
+          <div>🧭 <b>Радар</b> справа сверху: враги, лут, портал, павшие союзники</div>
+          <div>📱 Телефон: джойстик слева, обзор — свайп справа, 💨 — рывок</div>
+        </div>
+      </section>
+      <aside class="m-col camp">
+        <h2 class="sec">🏕️ Лагерь <span id="campgold" class="goldbig">🪙 0</span></h2>
+        <p class="campnote">Золото из забегов тратится на вечные улучшения и кузню оружия.</p>
+        <div id="camp" class="campgrid"></div>
+        <button id="resetbtn" class="linkbtn" type="button">сбросить весь прогресс</button>
+      </aside>
+    </div>
+    <footer class="m-foot promo-block">
+      <div class="promo-title">📡 Наши площадки</div>
+      <div class="promo-line"><span>ADM00103:</span>
+        <a href="https://vk.ru/id_adm00103" target="_blank" rel="noopener">VK</a> •
+        <a href="https://max.ru/channel_adm00103" target="_blank" rel="noopener">MAX</a> •
+        <a href="https://t.me/id_adm00103" target="_blank" rel="noopener">Telegram</a>
+      </div>
+      <div class="promo-line"><span>Группа MEB:</span>
+        <a href="https://vk.ru/mebru" target="_blank" rel="noopener">VK</a> •
+        <a href="https://max.ru/channel_mebru" target="_blank" rel="noopener">MAX</a> •
+        <a href="https://t.me/rssmeb" target="_blank" rel="noopener">Telegram</a>
+      </div>
+      <div class="copy">BONKSTORM 3D • WebGL / Three.js • GitHub Pages</div>
+    </footer>
+  </div>
+</div>
+
+<div id="achmodal" class="screen modal hidden">
+  <div class="mbox">
+    <h2>🏅 ДОСТИЖЕНИЯ</h2>
+    <p class="lusub"><span id="achcount">0 / 30</span> открыто • прогресс сохраняется между забегами</p>
+    <div class="achbar"><div id="achfill"></div></div>
+    <div id="achgrid" class="achgrid"></div>
+    <div class="pausebtns"><button id="achclose" class="btn ghost" type="button">Закрыть</button></div>
+  </div>
+</div>
+
+<div id="curse" class="screen modal hidden">
+  <div class="mbox small cursebox">
+    <div id="curseicon" class="curseicon">🕯️</div>
+    <h2>ПРОКЛЯТИЕ ЗАБЕГА</h2>
+    <p class="lusub">Хаос предлагает сделку. Прими изъян — получи награду.</p>
+    <div class="cursecard">
+      <div id="cursename" class="cursename">—</div>
+      <div id="cursedesc" class="cursedesc">—</div>
+      <div id="cursereward" class="cursereward">—</div>
+    </div>
+    <div class="pausebtns">
+      <button id="curseaccept" class="btn primary" type="button">🕯️ Принять проклятие</button>
+      <button id="cursereroll" class="btn ghost" type="button">🎲 Другое (−1 реролл)</button>
+      <button id="cursedecline" class="btn ghost" type="button">Отказаться</button>
+    </div>
+  </div>
+</div>
+
+<div id="cheats" class="screen modal hidden">
+  <div class="mbox small">
+    <h2>👾 ПАНЕЛЬ БОГА</h2>
+    <p class="lusub">Читы включаются до старта. Забеги с читами не сохраняют золото и рекорды. В ежедневном читы не действуют.</p>
+    <div id="cheatslist" class="cheatslist"></div>
+    <div class="pausebtns"><button id="closecheats" class="btn ghost" type="button">Закрыть</button></div>
+  </div>
+</div>
+
+<div id="levelup" class="screen modal hidden">
+  <div class="mbox">
+    <h2 id="lutitle">⬆️ УРОВЕНЬ 2!</h2>
+    <p id="lusub" class="lusub">Выберите улучшение</p>
+    <div id="cards" class="cards"></div>
+    <div class="lufoot">
+      <button id="rerollbtn" class="btn ghost" type="button">🎲 Реролл ×3</button>
+      <span class="hint">клавиши 1 / 2 / 3</span>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen modal hidden">
+  <div class="mbox small">
+    <h2>⏸ ПАУЗА</h2>
+    <div id="pausebuild" class="pausebuild"></div>
+    <div class="pauserow"><span>Скорость:</span><div id="pausespeed" class="seg"></div></div>
+    <div class="pauserow"><span>Качество:</span><div id="pausequality" class="seg"></div></div>
+    <div class="pauserow"><span>Мышь:</span><input id="sensrange" type="range" min="20" max="260" value="100" class="slider"><b id="sensval">1.00</b></div>
+    <div class="pauserow"><span>Звук:</span><button id="pausesnd" class="btn ghost" type="button">🔊 ВКЛ</button></div>
+    <div class="pausebtns">
+      <button id="resumebtn" class="btn primary" type="button">▶ Продолжить</button>
+      <button id="restartbtn" class="btn ghost" type="button">🔁 Заново</button>
+      <button id="menubtn" class="btn ghost" type="button">🏕️ В меню</button>
+    </div>
+    <p class="hint">Esc — продолжить • золото сохранится при выходе</p>
+  </div>
+</div>
+
+<div id="end" class="screen modal hidden">
+  <div class="mbox">
+    <div id="endicon" class="endicon">💀</div>
+    <h2 id="endtitle">ЗАБЕГ ОКОНЧЕН</h2>
+    <p id="endsub" class="lusub">…</p>
+    <div id="endstats" class="endstats"></div>
+    <div id="endmemory" class="endmemory"></div>
+    <div class="end-promo">
+      <p>Понравилось? Заходи на наши площадки 👇</p>
+      <div class="promo-links">
+        <a href="https://vk.ru/id_adm00103" target="_blank" rel="noopener" class="btn ghost sm">VK ADM00103</a>
+        <a href="https://max.ru/channel_adm00103" target="_blank" rel="noopener" class="btn ghost sm">MAX ADM00103</a>
+        <a href="https://t.me/id_adm00103" target="_blank" rel="noopener" class="btn ghost sm">TG ADM00103</a>
+      </div>
+      <div class="promo-links" style="margin-top:8px">
+        <a href="https://vk.ru/mebru" target="_blank" rel="noopener" class="btn ghost sm">VK MEB</a>
+        <a href="https://max.ru/channel_mebru" target="_blank" rel="noopener" class="btn ghost sm">MAX MEB</a>
+        <a href="https://t.me/rssmeb" target="_blank" rel="noopener" class="btn ghost sm">TG MEB</a>
+      </div>
+    </div>
+    <div id="endbtns" class="pausebtns"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>if(!window.THREE){document.write('<script src="https://unpkg.com/three@0.152.2/build/three.min.js"><\/script>');}</script>
+<script src="js1.js"></script>
+<script src="js2.js"></script>
+<script src="js3.js"></script>
+<script src="js4.js"></script>
+</body>
+</html>

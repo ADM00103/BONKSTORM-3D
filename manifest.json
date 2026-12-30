@@ -1,0 +1,26 @@
+{
+  "name": "BONKSTORM 3D — рогалик от первого лица",
+  "short_name": "BONKSTORM 3D",
+  "description": "Рогалик-выживание от первого лица: автоатака, 6 героев, 6 локаций, боссы, эволюции, реликвии, проклятия, руны, кооп-боты и 30 достижений.",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0716",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20rx='96'%20fill='%230b0716'/%3E%3Cpath%20d='M256%2080l48%20112%20112%2048-112%2048-48%20112-48-112-112-48%20112-48z'%20fill='%23ffb02e'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20512%20512'%3E%3Crect%20width='512'%20height='512'%20rx='96'%20fill='%230b0716'/%3E%3Cpath%20d='M256%2080l48%20112%20112%2048-112%2048-48%20112-48-112-112-48%20112-48z'%20fill='%23ffb02e'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
