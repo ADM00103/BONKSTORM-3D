@@ -1,4 +1,4 @@
-# BONKSTORM 3D 🌀
+# BONKSTORM 3D 🌀 - Играть: https://adm00103.github.io/BONKSTORM-3D/
 
 Рогалик-выживание **от первого лица**. WebGL / Three.js, чистые HTML + CSS + JS.
 Сборка не нужна: положите файлы рядом и откройте `index.html` или залейте на GitHub Pages.
